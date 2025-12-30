@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Plate.ModernMIConvexHull\Plate.ModernMIConvexHull.csproj" />
+    <ProjectReference Include="..\..\..\..\..\modern-satsuma\dotnet\framework\src\Plate.ModernSatsuma\Plate.ModernSatsuma.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+</Project>
