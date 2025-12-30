@@ -1,5 +1,11 @@
 # Modern MIConvexHull
 
+[![NuGet](https://img.shields.io/nuget/v/Plate.ModernMIConvexHull.svg)](https://www.nuget.org/packages/Plate.ModernMIConvexHull)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/Plate.ModernMIConvexHull.svg)](https://www.nuget.org/packages/Plate.ModernMIConvexHull)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![.NET](https://img.shields.io/badge/.NET%20Standard-2.1-blue.svg)](https://dotnet.microsoft.com/)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/plate-framework/modern-miconvexhull/build.yml?branch=main)](https://github.com/plate-framework/modern-miconvexhull/actions)
+
 A modernized version of the MIConvexHull library for .NET Standard 2.1+. This library provides efficient algorithms for computational geometry operations including convex hull computation, Delaunay triangulation, and Voronoi mesh generation in 2D, 3D, and higher dimensions.
 
 ## Overview
