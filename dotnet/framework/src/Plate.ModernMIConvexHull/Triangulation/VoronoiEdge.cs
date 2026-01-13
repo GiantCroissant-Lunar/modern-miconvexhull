@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -68,12 +68,20 @@ public class VoronoiEdge<TVertex, TCell>
     /// ...
     /// </summary>
     /// <param name="obj">The object to compare with the current object.</param>
-    /// <returns><c>true</c> if the specified <see cref="System.Object" /> is equal to this instance; otherwise, <c>false</c>.</returns>
+    /// <returns><c>true</c> if the specified <see cref="object" /> is equal to this instance; otherwise, <c>false</c>.</returns>
     public override bool Equals(object obj)
     {
         var other = obj as VoronoiEdge<TVertex, TCell>;
-        if (other == null) return false;
-        if (ReferenceEquals(this, other)) return true;
+        if (other == null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
         return (Source == other.Source && Target == other.Target)
                || (Source == other.Target && Target == other.Source);
     }

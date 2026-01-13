@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -153,7 +153,10 @@ public class VoronoiMesh<TVertex, TCell, TEdge>
     public static VoronoiMesh<TVertex, TCell, TEdge> Create(IList<TVertex> data,
         double PlaneDistanceTolerance = Constants.DefaultPlaneDistanceTolerance)
     {
-        if (data == null) throw new ArgumentNullException("data");
+        if (data == null)
+        {
+            throw new ArgumentNullException("data");
+        }
 
         var t = DelaunayTriangulation<TVertex, TCell>.Create(data, PlaneDistanceTolerance);
         var vertices = t.Cells.ToList();
@@ -164,7 +167,10 @@ public class VoronoiMesh<TVertex, TCell, TEdge>
             for (var i = 0; i < f.Adjacency.Length; i++)
             {
                 var af = f.Adjacency[i];
-                if (af != null) edges.Add(new TEdge { Source = f, Target = af });
+                if (af != null)
+                {
+                    edges.Add(new TEdge { Source = f, Target = af });
+                }
             }
         }
 
