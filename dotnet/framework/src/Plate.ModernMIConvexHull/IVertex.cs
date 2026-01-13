@@ -24,6 +24,8 @@
  *
  *****************************************************************************/
 
+using System;
+
 namespace MIConvexHull;
 
 /// <summary>
@@ -66,7 +68,7 @@ public class DefaultVertex : IVertex
     /// Position of the vertex.
     /// </summary>
     /// <value>The position.</value>
-    public double[]? Position { get; set; }
+    public double[] Position { get; set; } = Array.Empty<double>();
 }
 
 /// <summary>
