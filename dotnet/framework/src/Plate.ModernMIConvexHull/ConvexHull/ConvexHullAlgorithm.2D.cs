@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -30,6 +30,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace MIConvexHull;
+
 internal static class ConvexHull2DAlgorithm
 {
     /// <summary>
@@ -48,8 +49,15 @@ internal static class ConvexHull2DAlgorithm
         // instead of calling points.Count several times, we create this variable. 
         // by the ways points is unaffected by this method
         var numPoints = points.Count;
-        if (numPoints == 2) return points.ToList();
-        if (numPoints < 2) throw new ArgumentException("Cannot define the 2D convex hull for less than two points.");
+        if (numPoints == 2)
+        {
+            return points.ToList();
+        }
+
+        if (numPoints < 2)
+        {
+            throw new ArgumentException("Cannot define the 2D convex hull for less than two points.");
+        }
         #region Step 1 : Define Convex Octogon
 
         /* The first step is to quickly identify the three to eight vertices based on the
@@ -135,9 +143,15 @@ internal static class ConvexHull2DAlgorithm
         }
         // what if all points are on a horizontal line? temporarily set to max and min Y to min X. This'll be fixed
         // in the function: FindIntermediatePointsForLongSkinny
-        if (minY == maxY) minYIndex = maxYIndex = minXIndex;
+        if (minY == maxY)
+        {
+            minYIndex = maxYIndex = minXIndex;
+        }
         // what if all points are on a vertical line? then do the opposite
-        if (minX == maxX) minXIndex = maxXIndex = minYIndex;
+        if (minX == maxX)
+        {
+            minXIndex = maxXIndex = minYIndex;
+        }
         //put these on a list in counter-clockwise (CCW) direction
         var extremeIndices = new List<int>(new[]
         {
@@ -177,14 +191,18 @@ internal static class ConvexHull2DAlgorithm
             convexHullCCW = FindIntermediatePointsForLongSkinny(points, numPoints, indicesUsed[0], indicesUsed[1],
                 out var newUsedIndices);
             if (!newUsedIndices.Any())
+            {
                 // looks like only two indices total! so all points are co-linear.
                 return new List<TVertex> { points[indicesUsed[0]], points[indicesUsed[1]] };
+            }
+
             newUsedIndices.Add(indicesUsed[0]);
             newUsedIndices.Add(indicesUsed[1]);
             indicesUsed = newUsedIndices.OrderBy(x => x).ToArray();
             cvxVNum = indicesUsed.Length;
         }
         else
+        {
             for (var i = cvxVNum - 1; i >= 0; i--)
             {
                 // in other rare cases, often due to some roundoff error, the extrema point will produce a concavity with its
@@ -197,9 +215,11 @@ internal static class ConvexHull2DAlgorithm
                 var nextPt = points[(i == cvxVNum - 1) ? extremeIndices[0] : extremeIndices[i + 1]];
                 if ((nextPt.X - currentPt.X) * (prevPt.Y - currentPt.Y) +
                     (nextPt.Y - currentPt.Y) * (currentPt.X - prevPt.X) > tolerance)
+                {
                     convexHullCCW.Insert(0,
                         currentPt); //because we are counting backwards, we need to ensure that new points are added
-                                    // to the front of the list
+                }
+                // to the front of the list
                 else
                 {
                     cvxVNum--;
@@ -207,6 +227,7 @@ internal static class ConvexHull2DAlgorithm
                                                 //continue - that the vectors are made to the proper new adjacent vertices
                 }
             }
+        }
         #endregion
 
         #region Step 2 : Create the sorted zig-zag line for each extrema edge
@@ -363,27 +384,80 @@ internal static class ConvexHull2DAlgorithm
         for (var i = 0; i < numPoints; i++)
         {
             if (indexOfUsedIndices < indicesUsed.Length && i == nextUsedIndex)
+            {
                 //in order to avoid a contains function call, we know to only check with next usedIndex in order
                 nextUsedIndex =
                     indicesUsed[indexOfUsedIndices++]; //Note: it increments after getting the current index
+            }
             else
             {
                 var point = points[i];
                 var newPointX = point.X;
                 var newPointY = point.Y;
-                if (AddToListAlong(sortedPoints[0], sortedDistances[0], ref sizes[0], point, newPointX, newPointY, p0X, p0Y, v0X, v0Y, tolerance)) continue;
-                if (AddToListAlong(sortedPoints[1], sortedDistances[1], ref sizes[1], point, newPointX, newPointY, p1X, p1Y, v1X, v1Y, tolerance)) continue;
-                if (AddToListAlong(sortedPoints[2], sortedDistances[2], ref sizes[2], point, newPointX, newPointY, p2X, p2Y, v2X, v2Y, tolerance)) continue;
-                if (cvxVNum == 3) continue;
-                if (AddToListAlong(sortedPoints[3], sortedDistances[3], ref sizes[3], point, newPointX, newPointY, p3X, p3Y, v3X, v3Y, tolerance)) continue;
-                if (cvxVNum == 4) continue;
-                if (AddToListAlong(sortedPoints[4], sortedDistances[4], ref sizes[4], point, newPointX, newPointY, p4X, p4Y, v4X, v4Y, tolerance)) continue;
-                if (cvxVNum == 5) continue;
-                if (AddToListAlong(sortedPoints[5], sortedDistances[5], ref sizes[5], point, newPointX, newPointY, p5X, p5Y, v5X, v5Y, tolerance)) continue;
-                if (cvxVNum == 6) continue;
-                if (AddToListAlong(sortedPoints[6], sortedDistances[6], ref sizes[6], point, newPointX, newPointY, p6X, p6Y, v6X, v6Y, tolerance)) continue;
-                if (cvxVNum == 7) continue;
-                if (AddToListAlong(sortedPoints[7], sortedDistances[7], ref sizes[7], point, newPointX, newPointY, p7X, p7Y, v7X, v7Y, tolerance)) continue;
+                if (AddToListAlong(sortedPoints[0], sortedDistances[0], ref sizes[0], point, newPointX, newPointY, p0X, p0Y, v0X, v0Y, tolerance))
+                {
+                    continue;
+                }
+
+                if (AddToListAlong(sortedPoints[1], sortedDistances[1], ref sizes[1], point, newPointX, newPointY, p1X, p1Y, v1X, v1Y, tolerance))
+                {
+                    continue;
+                }
+
+                if (AddToListAlong(sortedPoints[2], sortedDistances[2], ref sizes[2], point, newPointX, newPointY, p2X, p2Y, v2X, v2Y, tolerance))
+                {
+                    continue;
+                }
+
+                if (cvxVNum == 3)
+                {
+                    continue;
+                }
+
+                if (AddToListAlong(sortedPoints[3], sortedDistances[3], ref sizes[3], point, newPointX, newPointY, p3X, p3Y, v3X, v3Y, tolerance))
+                {
+                    continue;
+                }
+
+                if (cvxVNum == 4)
+                {
+                    continue;
+                }
+
+                if (AddToListAlong(sortedPoints[4], sortedDistances[4], ref sizes[4], point, newPointX, newPointY, p4X, p4Y, v4X, v4Y, tolerance))
+                {
+                    continue;
+                }
+
+                if (cvxVNum == 5)
+                {
+                    continue;
+                }
+
+                if (AddToListAlong(sortedPoints[5], sortedDistances[5], ref sizes[5], point, newPointX, newPointY, p5X, p5Y, v5X, v5Y, tolerance))
+                {
+                    continue;
+                }
+
+                if (cvxVNum == 6)
+                {
+                    continue;
+                }
+
+                if (AddToListAlong(sortedPoints[6], sortedDistances[6], ref sizes[6], point, newPointX, newPointY, p6X, p6Y, v6X, v6Y, tolerance))
+                {
+                    continue;
+                }
+
+                if (cvxVNum == 7)
+                {
+                    continue;
+                }
+
+                if (AddToListAlong(sortedPoints[7], sortedDistances[7], ref sizes[7], point, newPointX, newPointY, p7X, p7Y, v7X, v7Y, tolerance))
+                {
+                    continue;
+                }
             }
         }
         #endregion
@@ -399,8 +473,10 @@ internal static class ConvexHull2DAlgorithm
         {
             var size = sizes[j];
             if (size == 1)
+            {
                 /* If there is one and only one candidate, it must be in the convex hull. Add it now. */
                 convexHullCCW.Insert(j + 1, sortedPoints[j][0]);
+            }
             else if (size > 1)
             {
                 /* it seems a shame to have this list since it's nearly the same as the sorted array, but
@@ -409,11 +485,19 @@ internal static class ConvexHull2DAlgorithm
                 /* put the known starting point as the beginning of the list.  */
                 pointsAlong.Add(convexHullCCW[j]);
                 for (int k = 0; k < size; k++)
+                {
                     pointsAlong.Add(sortedPoints[j][k]);
+                }
                 /* put the ending point on the end of the list. Need to check if it wraps back around to 
-                 * the first in the loop (hence the simple condition). */
-                if (j == cvxVNum - 1) pointsAlong.Add(convexHullCCW[0]);
-                else pointsAlong.Add(convexHullCCW[j + 1]);
+* the first in the loop (hence the simple condition). */
+                if (j == cvxVNum - 1)
+                {
+                    pointsAlong.Add(convexHullCCW[0]);
+                }
+                else
+                {
+                    pointsAlong.Add(convexHullCCW[j + 1]);
+                }
 
                 /* Now starting from second from end, work backwards looks for places where the angle 
                  * between the vertices is concave (which would produce a negative value of z). */
@@ -430,17 +514,25 @@ internal static class ConvexHull2DAlgorithm
                         pointsAlong.RemoveAt(i);
                         /* but don't reduce k since we need to check the previous angle again. Well, 
                          * if you're back to the end you do need to reduce k (hence the line below). */
-                        if (i == pointsAlong.Count - 1) i--;
+                        if (i == pointsAlong.Count - 1)
+                        {
+                            i--;
+                        }
                     }
                     /* if the angle is convex, then continue toward the start, k-- */
-                    else i--;
+                    else
+                    {
+                        i--;
+                    }
                 }
 
                 /* for each of the remaining vertices in hullCands[i-1], add them to the convexHullCCW. 
                  * Here we insert them backwards (k counts down) to simplify the insert operation (k.e.
                  * since all are inserted @ i, the previous inserts are pushed up to i+1, i+2, etc. */
                 for (i = pointsAlong.Count - 2; i > 0; i--)
+                {
                     convexHullCCW.Insert(j + 1, pointsAlong[i]);
+                }
             }
         }
 
@@ -463,7 +555,11 @@ internal static class ConvexHull2DAlgorithm
         var maxCrossIndex = -1;
         for (var i = 0; i < numPoints; i++)
         {
-            if (i == usedIndex1 || i == usedIndex2) continue;
+            if (i == usedIndex1 || i == usedIndex2)
+            {
+                continue;
+            }
+
             var p = points[i];
             var cross = spanVectorX * (p.Y - pStartY) + spanVectorY * (pStartX - p.X);
             if (cross < minCross)
@@ -506,7 +602,11 @@ internal static class ConvexHull2DAlgorithm
         var vectorToNewPointX = newPointX - basePointX;
         var vectorToNewPointY = newPointY - basePointY;
         var newDxOut = vectorToNewPointX * edgeVectorY - vectorToNewPointY * edgeVectorX;
-        if (newDxOut <= tolerance) return false;
+        if (newDxOut <= tolerance)
+        {
+            return false;
+        }
+
         var newDxAlong = edgeVectorX * vectorToNewPointX + edgeVectorY * vectorToNewPointY;
         int index = BinarySearch(sortedKeys, size, newDxAlong);
         if (index >= 0)
@@ -516,7 +616,9 @@ internal static class ConvexHull2DAlgorithm
             var ptOnList = sortedPoints[index];
             var onListDxOut = (ptOnList.X - basePointX) * edgeVectorY - (ptOnList.Y - basePointY) * edgeVectorX;
             if (newDxOut > onListDxOut)
+            {
                 sortedPoints[index] = newPoint;
+            }
         }
         else
         {
@@ -546,7 +648,10 @@ internal static class ConvexHull2DAlgorithm
                 double zValue = lX * rY - lY * rX;
                 // if cross produce is negative (well, is less than some small positive number, then new point is concave) then don't add it.
                 // also, don't add it if the point is nearly identical (again, within the tolerance) of the previous point.
-                if (zValue < tolerance || (Math.Abs(lX) < tolerance && Math.Abs(lY) < tolerance)) return false;
+                if (zValue < tolerance || (Math.Abs(lX) < tolerance && Math.Abs(lY) < tolerance))
+                {
+                    return false;
+                }
                 //Else
                 for (int i = size; i > index; i--)
                 {
@@ -578,9 +683,19 @@ internal static class ConvexHull2DAlgorithm
         {
             int i = lo + ((hi - lo) >> 1);
             var c = array[i];
-            if (c == value) return i;
-            if (c < value) lo = i + 1;
-            else hi = i - 1;
+            if (c == value)
+            {
+                return i;
+            }
+
+            if (c < value)
+            {
+                lo = i + 1;
+            }
+            else
+            {
+                hi = i - 1;
+            }
         }
         return ~lo;
     }

@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -187,7 +187,11 @@ internal partial class ConvexHullAlgorithm
                 var newFaceIndex = ObjectManager.GetFace();
                 var newFace = FacePool[newFaceIndex];
                 var vertices = newFace.Vertices;
-                for (var j = 0; j < NumOfDimensions; j++) vertices[j] = oldFace.Vertices[j];
+                for (var j = 0; j < NumOfDimensions; j++)
+                {
+                    vertices[j] = oldFace.Vertices[j];
+                }
+
                 var oldVertexIndex = vertices[forbidden];
 
                 int orderedPivotIndex;
@@ -198,7 +202,10 @@ internal partial class ConvexHullAlgorithm
                     orderedPivotIndex = 0;
                     for (var j = forbidden - 1; j >= 0; j--)
                     {
-                        if (vertices[j] > currentVertexIndex) vertices[j + 1] = vertices[j];
+                        if (vertices[j] > currentVertexIndex)
+                        {
+                            vertices[j + 1] = vertices[j];
+                        }
                         else
                         {
                             orderedPivotIndex = j + 1;
@@ -211,7 +218,10 @@ internal partial class ConvexHullAlgorithm
                     orderedPivotIndex = NumOfDimensions - 1;
                     for (var j = forbidden + 1; j < NumOfDimensions; j++)
                     {
-                        if (vertices[j] < currentVertexIndex) vertices[j - 1] = vertices[j];
+                        if (vertices[j] < currentVertexIndex)
+                        {
+                            vertices[j - 1] = vertices[j];
+                        }
                         else
                         {
                             orderedPivotIndex = j - 1;
@@ -256,7 +266,11 @@ internal partial class ConvexHullAlgorithm
             // let there be a connection.
             for (var j = 0; j < NumOfDimensions; j++)
             {
-                if (j == orderedPivotIndex) continue;
+                if (j == orderedPivotIndex)
+                {
+                    continue;
+                }
+
                 var connector = ObjectManager.GetConnector();
                 connector.Update(newFace, j, NumOfDimensions);
                 ConnectFace(connector);
@@ -264,12 +278,18 @@ internal partial class ConvexHullAlgorithm
 
             // the id adjacent face on the hull? If so, we can use simple method to find beyond vertices.
             if (adjacentFace.VerticesBeyond.Count == 0)
+            {
                 FindBeyondVertices(newFace, oldFace.VerticesBeyond);
+            }
             // it is slightly more effective if the face with the lower number of beyond vertices comes first.
             else if (adjacentFace.VerticesBeyond.Count < oldFace.VerticesBeyond.Count)
+            {
                 FindBeyondVertices(newFace, adjacentFace.VerticesBeyond, oldFace.VerticesBeyond);
+            }
             else
+            {
                 FindBeyondVertices(newFace, oldFace.VerticesBeyond, adjacentFace.VerticesBeyond);
+            }
 
             // This face will definitely lie on the hull
             if (newFace.VerticesBeyond.Count == 0)
@@ -345,7 +365,10 @@ internal partial class ConvexHullAlgorithm
         {
             double x = Positions[uOffset + i], y = Positions[vOffset + i];
             var comp = x.CompareTo(y);
-            if (comp != 0) return comp;
+            if (comp != 0)
+            {
+                return comp;
+            }
         }
         return 0;
     }
@@ -365,12 +388,20 @@ internal partial class ConvexHullAlgorithm
         FurthestVertex = 0;
         int v;
 
-        for (var i = 0; i < beyond1.Count; i++) VertexVisited[beyond1[i]] = true;
+        for (var i = 0; i < beyond1.Count; i++)
+        {
+            VertexVisited[beyond1[i]] = true;
+        }
+
         VertexVisited[CurrentVertex] = false;
         for (var i = 0; i < beyond.Count; i++)
         {
             v = beyond[i];
-            if (v == CurrentVertex) continue;
+            if (v == CurrentVertex)
+            {
+                continue;
+            }
+
             VertexVisited[v] = false;
             IsBeyond(face, beyondVertices, v);
         }
@@ -378,7 +409,10 @@ internal partial class ConvexHullAlgorithm
         for (var i = 0; i < beyond1.Count; i++)
         {
             v = beyond1[i];
-            if (VertexVisited[v]) IsBeyond(face, beyondVertices, v);
+            if (VertexVisited[v])
+            {
+                IsBeyond(face, beyondVertices, v);
+            }
         }
 
         face.FurthestVertex = FurthestVertex;
@@ -386,7 +420,11 @@ internal partial class ConvexHullAlgorithm
         // Pull the old switch a roo (switch the face beyond buffers)
         var temp = face.VerticesBeyond;
         face.VerticesBeyond = beyondVertices;
-        if (temp.Count > 0) temp.Clear();
+        if (temp.Count > 0)
+        {
+            temp.Clear();
+        }
+
         BeyondBuffer = temp;
     }
 
@@ -405,7 +443,11 @@ internal partial class ConvexHullAlgorithm
         for (var i = 0; i < beyond.Count; i++)
         {
             var v = beyond[i];
-            if (v == CurrentVertex) continue;
+            if (v == CurrentVertex)
+            {
+                continue;
+            }
+
             IsBeyond(face, beyondVertices, v);
         }
 
@@ -414,7 +456,11 @@ internal partial class ConvexHullAlgorithm
         // Pull the old switch a roo (switch the face beyond buffers)
         var temp = face.VerticesBeyond;
         face.VerticesBeyond = beyondVertices;
-        if (temp.Count > 0) temp.Clear();
+        if (temp.Count > 0)
+        {
+            temp.Clear();
+        }
+
         BeyondBuffer = temp;
     }
 
@@ -467,7 +513,10 @@ internal partial class ConvexHullAlgorithm
         var cellCount = ConvexFaces.Count;
         var hullVertexCount = 0;
 
-        for (var i = 0; i < NumberOfVertices; i++) VertexVisited[i] = false;
+        for (var i = 0; i < NumberOfVertices; i++)
+        {
+            VertexVisited[i] = false;
+        }
 
         for (var i = 0; i < cellCount; i++)
         {
@@ -486,7 +535,10 @@ internal partial class ConvexHullAlgorithm
         var result = new TVertex[hullVertexCount];
         for (var i = 0; i < NumberOfVertices; i++)
         {
-            if (VertexVisited[i]) result[--hullVertexCount] = data[i];
+            if (VertexVisited[i])
+            {
+                result[--hullVertexCount] = data[i];
+            }
         }
 
         return result;
@@ -530,7 +582,11 @@ internal partial class ConvexHullAlgorithm
             var cell = cells[i];
             for (var j = 0; j < NumOfDimensions; j++)
             {
-                if (face.AdjacentFaces[j] < 0) continue;
+                if (face.AdjacentFaces[j] < 0)
+                {
+                    continue;
+                }
+
                 cell.Adjacency[j] = cells[FacePool[face.AdjacentFaces[j]].Tag];
             }
 

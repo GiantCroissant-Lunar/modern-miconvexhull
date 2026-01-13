@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -130,7 +130,11 @@ internal class ObjectManager
         var index = FacePoolSize;
         var face = new ConvexFaceInternal(Dimension, index, GetVertexBuffer());
         FacePoolSize++;
-        if (FacePoolSize > FacePoolCapacity) ReallocateFacePool();
+        if (FacePoolSize > FacePoolCapacity)
+        {
+            ReallocateFacePool();
+        }
+
         FacePool[index] = face;
         return index;
     }
@@ -141,7 +145,11 @@ internal class ObjectManager
     /// <returns>System.Int32.</returns>
     public int GetFace()
     {
-        if (FreeFaceIndices.Count > 0) return FreeFaceIndices.Pop();
+        if (FreeFaceIndices.Count > 0)
+        {
+            return FreeFaceIndices.Pop();
+        }
+
         return CreateFace();
     }
 
@@ -169,7 +177,10 @@ internal class ObjectManager
     /// <returns>FaceConnector.</returns>
     public FaceConnector GetConnector()
     {
-        if (ConnectorStack == null) return new FaceConnector(Dimension);
+        if (ConnectorStack == null)
+        {
+            return new FaceConnector(Dimension);
+        }
 
         var ret = ConnectorStack;
         ConnectorStack = ConnectorStack.Next;

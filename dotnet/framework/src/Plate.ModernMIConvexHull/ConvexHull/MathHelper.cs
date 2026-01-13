@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -122,11 +122,18 @@ internal class MathHelper
 
         if (centerDistance > 0)
         {
-            for (var i = 0; i < Dimension; i++) normal[i] = -normal[i];
+            for (var i = 0; i < Dimension; i++)
+            {
+                normal[i] = -normal[i];
+            }
+
             face.Offset = offset;
             face.IsNormalFlipped = true;
         }
-        else face.IsNormalFlipped = false;
+        else
+        {
+            face.IsNormalFlipped = false;
+        }
 
         return true;
     }
@@ -144,7 +151,10 @@ internal class MathHelper
         var x = v * Dimension;
         var distance = f.Offset;
         for (var i = 0; i < normal.Length; i++)
+        {
             distance += normal[i] * PositionData[x + i];
+        }
+
         return distance;
     }
 
@@ -312,8 +322,14 @@ internal class MathHelper
             var coord = 1.0;
             for (var i = 0; i < Dimension; i++)
             {
-                if (iPiv[i] != i) coord *= -data[Dimension * i + i]; // the determinant sign changes on row swap.
-                else coord *= data[Dimension * i + i];
+                if (iPiv[i] != i)
+                {
+                    coord *= -data[Dimension * i + i]; // the determinant sign changes on row swap.
+                }
+                else
+                {
+                    coord *= data[Dimension * i + i];
+                }
             }
             normal[x] = coord;
             norm += coord * coord;
@@ -321,7 +337,10 @@ internal class MathHelper
 
         // Normalize the result
         var f = 1.0 / Math.Sqrt(norm);
-        for (var i = 0; i < normal.Length; i++) normal[i] *= f;
+        for (var i = 0; i < normal.Length; i++)
+        {
+            normal[i] *= f;
+        }
     }
     #endregion
 
@@ -330,7 +349,7 @@ internal class MathHelper
     /// <summary>
     /// Determinants the volume of the simplex.
     /// </summary>
-    /// <param name="A">a.</param>
+    /// <param name="vertexIndices">The vertex indices.</param>
     /// <returns>System.Double.</returns>
     internal double VolumeOfSimplex(IList<int> vertexIndices)
     {
@@ -344,15 +363,21 @@ internal class MathHelper
             A[i * numRowCol] = 1;
         }
         for (int i = 0; i <= Dimension; i++)
+        {
             for (int j = i + 1; j <= Dimension; j++)
             {
                 var d = VectorBetweenVertices(vertexIndices[i], vertexIndices[j]);
                 var distanceSquared = 0.0;
                 for (int k = 0; k < Dimension; k++)
+                {
                     distanceSquared += d[k] * d[k];
+                }
+
                 A[(i + 1) + (j + 1) * numRowCol] = distanceSquared;
                 A[(j + 1) + (i + 1) * numRowCol] = distanceSquared;
             }
+        }
+
         var iPiv = new int[2 + Dimension];
         var helper = new double[2 + Dimension];
         // determinant(A, 2 + Dimension);  //, iPiv, helper);
@@ -361,13 +386,24 @@ internal class MathHelper
         for (var i = 0; i < iPiv.Length; i++)
         {
             det *= A[(2 + Dimension) * i + i];
-            if (iPiv[i] != i) det *= -1; // the determinant sign changes on row swap.
+            if (iPiv[i] != i)
+            {
+                det *= -1; // the determinant sign changes on row swap.
+            }
         }
         var denom = Math.Pow(2, Dimension);
         var m = 1;
-        while (m++ < Dimension) denom *= m;
+        while (m++ < Dimension)
+        {
+            denom *= m;
+        }
+
         det /= denom;
-        if (Dimension % 2 == 0) det *= -1;
+        if (Dimension % 2 == 0)
+        {
+            det *= -1;
+        }
+
         return det;
     }
 
@@ -377,89 +413,92 @@ internal class MathHelper
         {
             string coordinates = "{ ";
             for (var i = 0; i < Dimension; i++)
+            {
                 coordinates += PositionData[vertexIndex + i] + ", ";
-        Debug.WriteLine(coordinates);
+            }
+
+            Debug.WriteLine(coordinates);
         }
     }
-        #endregion
+    #endregion
 
 
-        // Modified from Math.NET
-        // Copyright (c) 2009-2013 Math.NET
-        /// <summary>
-        /// Lus the factor.
-        /// </summary>
-        /// <param name="data">The data.</param>
-        /// <param name="order">The order.</param>
-        /// <param name="ipiv">The ipiv.</param>
-        /// <param name="vecLUcolj">The vec l ucolj.</param>
-        private static void LUFactor(IList<double> data, int order, int[] ipiv, double[] vecLUcolj)
+    // Modified from Math.NET
+    // Copyright (c) 2009-2013 Math.NET
+    /// <summary>
+    /// Lus the factor.
+    /// </summary>
+    /// <param name="data">The data.</param>
+    /// <param name="order">The order.</param>
+    /// <param name="ipiv">The ipiv.</param>
+    /// <param name="vecLUcolj">The vec l ucolj.</param>
+    private static void LUFactor(IList<double> data, int order, int[] ipiv, double[] vecLUcolj)
+    {
+        // Initialize the pivot matrix to the identity permutation.
+        for (var i = 0; i < order; i++)
         {
-            // Initialize the pivot matrix to the identity permutation.
+            ipiv[i] = i;
+        }
+
+        // Outer loop.
+        for (var j = 0; j < order; j++)
+        {
+            var indexj = j * order;
+            var indexjj = indexj + j;
+
+            // Make a copy of the j-th column to localize references.
             for (var i = 0; i < order; i++)
             {
-                ipiv[i] = i;
+                vecLUcolj[i] = data[indexj + i];
             }
 
-            // Outer loop.
-            for (var j = 0; j < order; j++)
+            // Apply previous transformations.
+            for (var i = 0; i < order; i++)
             {
-                var indexj = j * order;
-                var indexjj = indexj + j;
-
-                // Make a copy of the j-th column to localize references.
-                for (var i = 0; i < order; i++)
+                // Most of the time is spent in the following dot product.
+                var kmax = Math.Min(i, j);
+                var s = 0.0;
+                for (var k = 0; k < kmax; k++)
                 {
-                    vecLUcolj[i] = data[indexj + i];
+                    s += data[k * order + i] * vecLUcolj[k];
                 }
 
-                // Apply previous transformations.
-                for (var i = 0; i < order; i++)
-                {
-                    // Most of the time is spent in the following dot product.
-                    var kmax = Math.Min(i, j);
-                    var s = 0.0;
-                    for (var k = 0; k < kmax; k++)
-                    {
-                        s += data[k * order + i] * vecLUcolj[k];
-                    }
+                data[indexj + i] = vecLUcolj[i] -= s;
+            }
 
-                    data[indexj + i] = vecLUcolj[i] -= s;
+            // Find pivot and exchange if necessary.
+            var p = j;
+            for (var i = j + 1; i < order; i++)
+            {
+                if (Math.Abs(vecLUcolj[i]) > Math.Abs(vecLUcolj[p]))
+                {
+                    p = i;
+                }
+            }
+
+            if (p != j)
+            {
+                for (var k = 0; k < order; k++)
+                {
+                    var indexk = k * order;
+                    var indexkp = indexk + p;
+                    var indexkj = indexk + j;
+                    var temp = data[indexkp];
+                    data[indexkp] = data[indexkj];
+                    data[indexkj] = temp;
                 }
 
-                // Find pivot and exchange if necessary.
-                var p = j;
+                ipiv[j] = p;
+            }
+
+            // Compute multipliers.
+            if (j < order & data[indexjj] != 0.0)
+            {
                 for (var i = j + 1; i < order; i++)
                 {
-                    if (Math.Abs(vecLUcolj[i]) > Math.Abs(vecLUcolj[p]))
-                    {
-                        p = i;
-                    }
-                }
-
-                if (p != j)
-                {
-                    for (var k = 0; k < order; k++)
-                    {
-                        var indexk = k * order;
-                        var indexkp = indexk + p;
-                        var indexkj = indexk + j;
-                        var temp = data[indexkp];
-                        data[indexkp] = data[indexkj];
-                        data[indexkj] = temp;
-                    }
-
-                    ipiv[j] = p;
-                }
-
-                // Compute multipliers.
-                if (j < order & data[indexjj] != 0.0)
-                {
-                    for (var i = j + 1; i < order; i++)
-                    {
-                        data[indexj + i] /= data[indexjj];
-                    }
+                    data[indexj + i] /= data[indexjj];
                 }
             }
         }
     }
+}

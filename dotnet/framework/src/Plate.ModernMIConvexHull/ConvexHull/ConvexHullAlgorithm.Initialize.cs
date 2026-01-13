@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -66,14 +66,29 @@ internal partial class ConvexHullAlgorithm
         NumberOfVertices = vertices.Length;
 
         NumOfDimensions = DetermineDimension();
-        if (IsLifted) NumOfDimensions++;
-        if (NumOfDimensions < 2) throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.DimensionSmallerTwo, "Dimension of the input must be 2 or greater.");
-        if (NumOfDimensions == 2) throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.DimensionTwoWrongMethod, "Dimension of the input is 2. Thus you should use the Create2D method" +
+        if (IsLifted)
+        {
+            NumOfDimensions++;
+        }
+
+        if (NumOfDimensions < 2)
+        {
+            throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.DimensionSmallerTwo, "Dimension of the input must be 2 or greater.");
+        }
+
+        if (NumOfDimensions == 2)
+        {
+            throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.DimensionTwoWrongMethod, "Dimension of the input is 2. Thus you should use the Create2D method" +
              " instead of the Create.");
+        }
+
         if (NumberOfVertices <= NumOfDimensions)
+        {
             throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.NotEnoughVerticesForDimension,
                 "There are too few vertices (m) for the n-dimensional space. (m must be greater " +
                 "than the n, but m is " + NumberOfVertices + " and n is " + NumOfDimensions);
+        }
+
         this.PlaneDistanceTolerance = PlaneDistanceTolerance;
         UnprocessedFaces = new FaceList();
         ConvexFaces = new IndexBuffer();
@@ -93,7 +108,10 @@ internal partial class ConvexHullAlgorithm
         BeyondBuffer = new IndexBuffer();
 
         ConnectorTable = new ConnectorList[Constants.ConnectorTableSize];
-        for (var i = 0; i < Constants.ConnectorTableSize; i++) ConnectorTable[i] = new ConnectorList();
+        for (var i = 0; i < Constants.ConnectorTableSize; i++)
+        {
+            ConnectorTable[i] = new ConnectorList();
+        }
 
         VertexVisited = new bool[NumberOfVertices];
         Positions = new double[NumberOfVertices * NumOfDimensions];
@@ -112,10 +130,16 @@ internal partial class ConvexHullAlgorithm
         var r = new Random();
         var dimensions = new List<int>();
         for (var i = 0; i < 10; i++)
+        {
             dimensions.Add(Vertices[r.Next(NumberOfVertices)].Position.Length);
+        }
+
         var dimension = dimensions.Min();
         if (dimension != dimensions.Max())
+        {
             throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.NonUniformDimension, "Invalid input data (non-uniform dimension).");
+        }
+
         return dimension;
     }
 
@@ -146,12 +170,21 @@ internal partial class ConvexHullAlgorithm
             TagAffectedFaces(currentFace);
 
             // Create the cone from the currentVertex and the affected faces horizon.
-            if (!SingularVertices.Contains(CurrentVertex) && CreateCone()) CommitCone();
-            else HandleSingular();
+            if (!SingularVertices.Contains(CurrentVertex) && CreateCone())
+            {
+                CommitCone();
+            }
+            else
+            {
+                HandleSingular();
+            }
 
             // Need to reset the tags
             var count = AffectedFaceBuffer.Count;
-            for (var i = 0; i < count; i++) AffectedFaceFlags[AffectedFaceBuffer[i]] = false;
+            for (var i = 0; i < count; i++)
+            {
+                AffectedFaceFlags[AffectedFaceBuffer[i]] = false;
+            }
         }
     }
 
@@ -179,11 +212,15 @@ internal partial class ConvexHullAlgorithm
             }
         }
         else
+        {
             foreach (var v in Vertices)
             {
                 for (var i = 0; i < NumOfDimensions; i++)
+                {
                     Positions[index++] = v.Position[i];
+                }
             }
+        }
     }
 
 
@@ -253,10 +290,13 @@ internal partial class ConvexHullAlgorithm
             maxima[origNumDim] *= parabolaScale;
             // it is done here because
             for (int i = origNumDim; i < positionsLength; i += NumOfDimensions)
+            {
                 Positions[i] *= parabolaScale;
+            }
         }
         var shiftAmount = new double[NumOfDimensions];
         for (int i = 0; i < NumOfDimensions; i++)
+        {
             // now the entire model is shifted to all positive numbers...plus some more.
             // why? 
             // 1) to avoid dealing with a point at the origin {0,0,...,0} which causes problems 
@@ -267,10 +307,20 @@ internal partial class ConvexHullAlgorithm
             //    half of the maxima. 'Half' is much preferred to 'thousands of times'
             //    Think of the first term as the range (max - min), then the second term avoids cases
             //    where there are both positive and negative numbers.
-            if (maxima[i] == minima[i]) shiftAmount[i] = 0.0;
-            else shiftAmount[i] = (maxima[i] - minima[i]) - minima[i];
+            if (maxima[i] == minima[i])
+            {
+                shiftAmount[i] = 0.0;
+            }
+            else
+            {
+                shiftAmount[i] = (maxima[i] - minima[i]) - minima[i];
+            }
+        }
+
         for (int i = 0; i < positionsLength; i++)
+        {
             Positions[i] += shiftAmount[i % NumOfDimensions];
+        }
     }
 
     /// <summary>
@@ -293,7 +343,10 @@ internal partial class ConvexHullAlgorithm
             var vertices = new int[NumOfDimensions];
             for (int j = 0, k = 0; j <= NumOfDimensions; j++)
             {
-                if (i != j) vertices[k++] = initialPoints[j];
+                if (i != j)
+                {
+                    vertices[k++] = initialPoints[j];
+                }
             }
             var newFace = FacePool[ObjectManager.GetFace()];
             newFace.Vertices = vertices;
@@ -303,10 +356,17 @@ internal partial class ConvexHullAlgorithm
         }
         // update the adjacency (check all pairs of faces)
         for (var i = 0; i < NumOfDimensions; i++)
-            for (var j = i + 1; j < NumOfDimensions + 1; j++) 
+        {
+            for (var j = i + 1; j < NumOfDimensions + 1; j++)
+            {
                 UpdateAdjacency(FacePool[faces[i]], FacePool[faces[j]]);
+            }
+        }
+
         foreach (var item in initialPoints)
+        {
             VertexVisited[item] = true;
+        }
         #endregion
 
         #region Init the vertex beyond buffers.
@@ -315,8 +375,14 @@ internal partial class ConvexHullAlgorithm
         {
             var face = FacePool[faceIndex];
             FindBeyondVertices(face);
-            if (face.VerticesBeyond.Count == 0) ConvexFaces.Add(face.Index); // The face is on the hull
-            else UnprocessedFaces.Add(face);
+            if (face.VerticesBeyond.Count == 0)
+            {
+                ConvexFaces.Add(face.Index); // The face is on the hull
+            }
+            else
+            {
+                UnprocessedFaces.Add(face);
+            }
         }
 
         #endregion
@@ -324,7 +390,7 @@ internal partial class ConvexHullAlgorithm
         // Set all vertices to false (unvisited).
         // foreach (var vertex in initialPoints) VertexVisited[vertex] = false;
     }
-    const int NumberOfInitSimplicesToTest = 5;
+    private const int NumberOfInitSimplicesToTest = 5;
     private List<int> FindInitialPoints()
     {
         // given the way that the algorithm works, points that are put on the convex hull are not
@@ -360,9 +426,13 @@ internal partial class ConvexHullAlgorithm
             bestVertexIndices = FindLargestRandomSimplex(boundingBoxPoints, Enumerable.Range(0, NumberOfVertices), out var volume);
             degenerate = volume <= negligibleVolume;
         }
-        if (degenerate) throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.DegenerateData,
+        if (degenerate)
+        {
+            throw new ConvexHullGenerationException(ConvexHullCreationResultOutcome.DegenerateData,
               "Failed to find initial simplex shape with non-zero volume. While data appears to be in " + NumOfDimensions +
               " dimensions, the data is all co-planar (or collinear, co-hyperplanar) and is representable by fewer dimensions.");
+        }
+
         InsidePoint = CalculateVertexCentroid(bestVertexIndices);
         return bestVertexIndices;
     }
@@ -382,24 +452,40 @@ internal partial class ConvexHullAlgorithm
             while (alreadyChosenIndices.Count < numRandomIndices)
             {
                 var index = random.Next(numBBPoints);
-                if (alreadyChosenIndices.Contains(index)) continue;
+                if (alreadyChosenIndices.Contains(index))
+                {
+                    continue;
+                }
+
                 alreadyChosenIndices.Add(index);
             }
             if (2 * NumOfDimensions <= numBBPoints)
+            {
                 foreach (var index in alreadyChosenIndices)
+                {
                     vertexIndices.Add(bbPoints[index]);
+                }
+            }
             else
             {
                 for (int j = 0; j < numBBPoints; j++)
+                {
                     if (!alreadyChosenIndices.Contains(j))
+                    {
                         vertexIndices.Add(bbPoints[j]);
+                    }
+                }
             }
             var plane = new ConvexFaceInternal(NumOfDimensions, 0, new IndexBuffer());
             plane.Vertices = vertexIndices.ToArray();
             mathHelper.CalculateFacePlane(plane, new double[NumOfDimensions]);
             // this next line is the only difference between this subroutine and the one
             var newVertex = FindFarthestPoint(otherPoints, plane);
-            if (newVertex == -1) continue;
+            if (newVertex == -1)
+            {
+                continue;
+            }
+
             vertexIndices.Add(newVertex);
             volume = mathHelper.VolumeOfSimplex(vertexIndices);
             if (maxVolume < volume)
@@ -439,7 +525,10 @@ internal partial class ConvexHullAlgorithm
                 var d = centroid[i] - Positions[i + NumOfDimensions * v];
                 distanceSquared = d * d;
             }
-            if (vertsToRemove.Count < n) vertsToRemove.Add(distanceSquared, v);
+            if (vertsToRemove.Count < n)
+            {
+                vertsToRemove.Add(distanceSquared, v);
+            }
             else if (vertsToRemove.Keys.Last() > distanceSquared)
             {
                 vertsToRemove.Add(distanceSquared, v);
@@ -452,7 +541,9 @@ internal partial class ConvexHullAlgorithm
         {
             var v = vertexIndices[i];
             if (!hashOfRemoval.Contains(v))
+            {
                 newVertexIndices.Add(v);
+            }
         }
         return newVertexIndices;
     }
@@ -467,7 +558,11 @@ internal partial class ConvexHullAlgorithm
             var newVert = -1;
             for (int v = 0; v < NumberOfVertices; v++)
             {
-                if (newVertsList.Contains(v)) continue;
+                if (newVertsList.Contains(v))
+                {
+                    continue;
+                }
+
                 var distanceSquared = 0.0;
                 for (int i = 0; i < NumOfDimensions; i++)
                 {
@@ -492,7 +587,10 @@ internal partial class ConvexHullAlgorithm
         for (int i = 0; i < NumOfDimensions; i++)
         {
             for (int j = 0; j < numPoints; j++)
-                centroid[i] += this.Positions[i + NumOfDimensions * vertexIndices[j]];
+            {
+                centroid[i] += Positions[i + NumOfDimensions * vertexIndices[j]];
+            }
+
             centroid[i] /= numPoints;
         }
         return centroid;
@@ -509,28 +607,56 @@ internal partial class ConvexHullAlgorithm
         int i;
 
         // reset marks on the 1st face
-        for (i = 0; i < NumOfDimensions; i++) VertexVisited[lv[i]] = false;
+        for (i = 0; i < NumOfDimensions; i++)
+        {
+            VertexVisited[lv[i]] = false;
+        }
 
         // mark all vertices on the 2nd face
-        for (i = 0; i < NumOfDimensions; i++) VertexVisited[rv[i]] = true;
+        for (i = 0; i < NumOfDimensions; i++)
+        {
+            VertexVisited[rv[i]] = true;
+        }
 
         // find the 1st false index
-        for (i = 0; i < NumOfDimensions; i++) if (!VertexVisited[lv[i]]) break;
+        for (i = 0; i < NumOfDimensions; i++)
+        {
+            if (!VertexVisited[lv[i]])
+            {
+                break;
+            }
+        }
 
         // no vertex was marked
-        if (i == NumOfDimensions) return;
+        if (i == NumOfDimensions)
+        {
+            return;
+        }
 
         // check if only 1 vertex wasn't marked
-        for (var j = i + 1; j < lv.Length; j++) if (!VertexVisited[lv[j]]) return;
+        for (var j = i + 1; j < lv.Length; j++)
+        {
+            if (!VertexVisited[lv[j]])
+            {
+                return;
+            }
+        }
 
         // if we are here, the two faces share an edge
         l.AdjacentFaces[i] = r.Index;
 
         // update the adj. face on the other face - find the vertex that remains marked
-        for (i = 0; i < NumOfDimensions; i++) VertexVisited[lv[i]] = false;
         for (i = 0; i < NumOfDimensions; i++)
         {
-            if (VertexVisited[rv[i]]) break;
+            VertexVisited[lv[i]] = false;
+        }
+
+        for (i = 0; i < NumOfDimensions; i++)
+        {
+            if (VertexVisited[rv[i]])
+            {
+                break;
+            }
         }
         r.AdjacentFaces[i] = l.Index;
     }
@@ -546,7 +672,11 @@ internal partial class ConvexHullAlgorithm
         FurthestVertex = 0;
         for (var i = 0; i < NumberOfVertices; i++)
         {
-            if (VertexVisited[i]) continue;
+            if (VertexVisited[i])
+            {
+                continue;
+            }
+
             IsBeyond(face, beyondVertices, i);
         }
 
@@ -587,7 +717,7 @@ internal partial class ConvexHullAlgorithm
     /// <summary>
     /// The positions
     /// </summary>
-    private double[] Positions;
+    private readonly double[] Positions;
     /// <summary>
     /// The vertex marks
     /// </summary>
@@ -608,11 +738,6 @@ internal partial class ConvexHullAlgorithm
     /// The affected face flags
     /// </summary>
     internal bool[] AffectedFaceFlags;
-
-    /// <summary>
-    /// Used to track the size of the current hull in the Update/RollbackCenter functions.
-    /// </summary>
-    private int ConvexHullSize;
 
     /// <summary>
     /// A list of faces that that are not a part of the final convex hull and still need to be processed.

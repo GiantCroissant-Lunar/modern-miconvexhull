@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  *
  * The MIT License (MIT)
  *
@@ -86,7 +86,11 @@ internal class SimpleList<T>
     /// <param name="item">The item.</param>
     public void Add(T item)
     {
-        if (Count + 1 > capacity) EnsureCapacity();
+        if (Count + 1 > capacity)
+        {
+            EnsureCapacity();
+        }
+
         items[Count++] = item;
     }
 
@@ -96,7 +100,11 @@ internal class SimpleList<T>
     /// <param name="item">The item.</param>
     public void Push(T item)
     {
-        if (Count + 1 > capacity) EnsureCapacity();
+        if (Count + 1 > capacity)
+        {
+            EnsureCapacity();
+        }
+
         items[Count++] = item;
     }
 
@@ -200,7 +208,10 @@ internal sealed class FaceList
     /// <param name="face">The face.</param>
     public void Remove(ConvexFaceInternal face)
     {
-        if (!face.InList) return;
+        if (!face.InList)
+        {
+            return;
+        }
 
         face.InList = false;
 
