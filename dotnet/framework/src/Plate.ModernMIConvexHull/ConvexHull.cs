@@ -188,7 +188,6 @@ public class ConvexHull<TVertex, TFace> where TVertex : IVertex
 /// Representation of a convex hull.
 /// </summary>
 /// <typeparam name="TVertex">The type of the t vertex.</typeparam>
-/// <typeparam name="TFace">The type of the t face.</typeparam>
 public class ConvexHull<TVertex> where TVertex : IVertex2D, new()
 {
     /// <summary>
@@ -283,7 +282,6 @@ public class ConvexHullCreationResult<TVertex, TFace> where TVertex : IVertex
 /// Class ConvexHullCreationResult.
 /// </summary>
 /// <typeparam name="TVertex">The type of the t vertex.</typeparam>
-/// <typeparam name="TFace">The type of the t face.</typeparam>
 public class ConvexHullCreationResult<TVertex> where TVertex : IVertex2D, new()
 {
     /// <summary>
